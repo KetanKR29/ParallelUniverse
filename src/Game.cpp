@@ -3,6 +3,7 @@
 #include <string>
 #include <sstream>
 #include <memory>
+#include <cmath>
 
 #include "rlgl.h"
 
@@ -20,7 +21,8 @@ Game::Game()
       m_currentUniverse(std::make_unique<Universe1>()),
       m_particles(Config::PARTICLE_MAX),
       m_screenFX(),
-      m_bestScore(0.0f) {
+      m_bestScore(0.0f),
+      m_countdownTimer(0.0f) {
     InitWindow(Config::WINDOW_WIDTH, Config::WINDOW_HEIGHT, Config::WINDOW_TITLE);
     SetTargetFPS(Config::TARGET_FPS);
 
@@ -115,6 +117,9 @@ void Game::Restart() {
     // Start music for the current universe
     m_audio.StartMusic(m_universe);
     m_audio.PlayEngineLoop();
+
+    // Countdown before gameplay begins (3, 2, 1, GO)
+    m_countdownTimer = Config::COUNTDOWN_DURATION;
 }
 
 void Game::Update() {
@@ -257,6 +262,19 @@ void Game::Update() {
     }
 
     // ---- Normal gameplay ----
+    // Countdown before run starts (3, 2, 1, GO): gameplay frozen, but
+    // camera/audio still update so the scene stays alive.
+    if (m_countdownTimer > 0.0f) {
+        m_countdownTimer -= deltaTime;
+        if (m_countdownTimer < 0.0f) m_countdownTimer = 0.0f;
+        m_camera.SetFovOffset(m_screenFX.GetFovPulse());
+        m_camera.Update(m_prey.GetPosition(), deltaTime, m_prey.GetSpeed());
+        m_audio.SetEngineSpeed(m_prey.GetSpeed() / Config::MAX_SPEED);
+        m_audio.PlayEngineLoop();
+        m_audio.Update(deltaTime);
+        return;
+    }
+
     // Countdowns
     if (m_lockedMessageTimer > 0.0f) m_lockedMessageTimer -= deltaTime;
 
@@ -455,6 +473,20 @@ void Game::Draw() {
 
     // Speed lines (over 3D scene, below HUD)
     m_speedLines.Draw();
+
+    // Countdown overlay during the run-start countdown (3, 2, 1, GO)
+    if (m_countdownTimer > 0.0f) {
+        int number = static_cast<int>(std::ceilf(m_countdownTimer));
+        if (number > 3) number = 3;
+        const char* text = (number <= 0) ? "GO!" : std::to_string(number).c_str();
+        int fontSize = 120;
+        int textW = MeasureText(text, fontSize);
+        Color countdownColour = (number <= 0) ? Color{0, 255, 100, 255}
+                                              : Color{255, 255, 255, 255};
+        DrawText(text, Config::WINDOW_WIDTH / 2 - textW / 2,
+                 Config::WINDOW_HEIGHT / 2 - fontSize / 2, fontSize,
+                 countdownColour);
+    }
 
     // Transition overlay (drawn on top of 3D, below HUD)
     m_universeManager.DrawTransition();

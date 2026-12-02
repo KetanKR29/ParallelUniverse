@@ -152,6 +152,9 @@ constexpr float BANNER_TIME = 2.0f;
 constexpr float SCREEN_SHAKE_TIME = 0.25f;
 constexpr float SCREEN_SHAKE_STRENGTH = 0.4f;
 
+// Countdown before a new run starts (3, 2, 1, GO)
+constexpr float COUNTDOWN_DURATION = 3.0f;
+
 // Effects
 constexpr float ENGINE_PITCH_MIN = 0.8f;
 constexpr float ENGINE_PITCH_MAX = 1.8f;

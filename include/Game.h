@@ -76,5 +76,6 @@ private:
     float m_distanceTravelled;
     float m_lockedMessageTimer;
     float m_survivalTime;
+    float m_countdownTimer;   // >0: countdown before run starts (3,2,1,GO)
     FollowLimiter m_followLimiter;
 };
