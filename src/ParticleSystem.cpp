@@ -68,6 +68,17 @@ void ParticleSystem::EmitImpact(const Vector3& position, Color colour,
     EmitSparkles(position, colour, sparkCount, 4.0f, duration * 0.8f);
 }
 
+void ParticleSystem::EmitExhaust(const Vector3& position) {
+    Particle& p = GetFreeParticle();
+    p.position = position;
+    p.position.y -= 0.5f;  // below car
+    p.velocity = {0.0f, 0.8f, 0.0f};  // slow rise
+    p.color = {60, 60, 70, 180};  // dark grey smoke
+    p.life = 1.0f;
+    p.maxLife = 1.0f;
+    p.size = 0.6f;
+}
+
 int ParticleSystem::Update(float dt) {
     m_activeCount = 0;
     for (auto& p : m_particles) {

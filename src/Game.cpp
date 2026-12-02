@@ -323,6 +323,22 @@ void Game::Update() {
         m_audio.PlayBrakeSqueal();
     }
 
+    // Exhaust puffs when accelerating (visual only)
+    static float exhaustTimer = 0.0f;
+    if (m_player.IsAccelerating() && m_prey.GetSpeed() > 5.0f) {
+        exhaustTimer += deltaTime;
+        float exhaustInterval = 0.15f + (1.0f - m_prey.GetSpeed() /
+                                         Config::MAX_SPEED) * 0.15f;
+        if (exhaustTimer >= exhaustInterval) {
+            Vector3 puffPos = m_prey.GetPosition();
+            puffPos.z += Config::CAR_LENGTH * 0.5f;  // behind the car
+            m_particles.EmitExhaust(puffPos);
+            exhaustTimer = 0.0f;
+        }
+    } else {
+        exhaustTimer = 0.0f;
+    }
+
     m_audio.Update(deltaTime);
 
     // Speed lines: faster = more visible

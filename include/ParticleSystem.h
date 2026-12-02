@@ -32,6 +32,10 @@ public:
                     float maxRadius = 3.0f, float duration = 0.25f,
                     int sparkCount = 12);
 
+    // Emit an exhaust puff: slow-rising dark smoke cloud.
+    // Emits a single puff that drifts up and fades over ~1 second.
+    void EmitExhaust(const Vector3& position);
+
     // Update all active particles. Returns count of active particles.
     int Update(float dt);
 
