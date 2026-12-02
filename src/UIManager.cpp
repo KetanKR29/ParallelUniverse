@@ -512,30 +512,43 @@ void UIManager::DrawHud(Config::Universe universe, Car& prey, Car& hunter,
                         WeaponSystem& weaponSystem, FollowLimiter& followLimiter,
                         float score, float distanceTravelled, float survivalTime,
                         float lockedMessageTimer, bool gameOver) {
-    // FPS
+    // FPS (top-left stays)
     DrawText(("FPS: " + std::to_string(GetFPS())).c_str(), 10, 10, 20,
              VisualConfig::UI::TextPrimary);
 
-    // Universe
+    // Universe (top-left stays)
     DrawText(("Universe: " +
               std::string(universe == Config::Universe::ONE ? "1" : "2"))
                  .c_str(),
              10, 35, 20, VisualConfig::UI::TextPrimary);
 
-    float kmh = prey.GetSpeed() * 3.6f;
-    DrawText(("Speed: " + std::to_string(static_cast<int>(kmh)) + " km/h")
-                 .c_str(),
-             10, 60, 20, VisualConfig::UI::TextPrimary);
-
+    // Lane (top-left stays)
     DrawText(("Lane: " + std::to_string(prey.GetCurrentLane() + 1)).c_str(),
              10, 85, 20, VisualConfig::UI::TextPrimary);
 
+    // HP (top-left stays)
     DrawText(("HP: " + std::to_string(prey.GetHP()) + "/" +
               std::to_string(Config::PREY_MAX_HP))
                  .c_str(),
              10, 110, 20, VisualConfig::UI::TextPrimary);
 
-    // Hunter gap with direction arrow
+    // ---- Speedometer: top-right, dashboard style ----
+    float kmh = prey.GetSpeed() * 3.6f;
+    std::string speedText = std::to_string(static_cast<int>(kmh)) + " km/h";
+    int speedFontSize = 40;
+    int speedW = MeasureText(speedText.c_str(), speedFontSize);
+    int speedX = Config::WINDOW_WIDTH - speedW - 20;
+    int speedY = 20;
+    // Dashboard panel behind the number
+    DrawRectangle(speedX - 12, speedY - 8, speedW + 24, speedFontSize + 16,
+                  {20, 20, 30, 200});
+    DrawRectangleLines(speedX - 12, speedY - 8, speedW + 24,
+                       speedFontSize + 16, {120, 120, 160, 255});
+    // Speed number (larger, brighter)
+    DrawText(speedText.c_str(), speedX, speedY, speedFontSize,
+             Color{255, 255, 255, 240});
+
+    // Hunter gap with direction arrow (moved down below HP)
     float rawGap = hunter.GetPosition().z - prey.GetPosition().z;
     Color gapColour = (followLimiter.IsBlocked() &&
                        universe == Config::Universe::TWO)
