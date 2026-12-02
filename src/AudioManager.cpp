@@ -41,8 +41,8 @@ void AudioManager::Init() {
     // Engine loop: low sine drone
     m_engineLoop = GenerateToneSound(110.0f, 1.0f, 0.3f);
 
-    // Road noise: low rumble that gets louder with speed
-    m_roadNoise = GenerateToneSound(60.0f, 2.0f, 0.2f);
+    // Road noise: engine rumble + tire noise that gets louder with speed
+    m_roadNoise = GenerateToneSound(150.0f, 2.0f, 0.4f);
 
     // Brake squeal: high noise burst
     m_brakeSqueal = GenerateToneSound(2000.0f, 0.5f, 0.5f);
@@ -161,9 +161,9 @@ void AudioManager::Update(float dt, float preySpeed) {
 
     // Road noise: louder as speed increases
     if (preySpeed > 5.0f) {
-        float noiseVol = Config::SFX_VOLUME * 0.15f * (preySpeed / Config::MAX_SPEED);
-        if (noiseVol > Config::SFX_VOLUME * 0.4f)
-            noiseVol = Config::SFX_VOLUME * 0.4f;
+        float noiseVol = Config::SFX_VOLUME * 0.25f * (preySpeed / Config::MAX_SPEED);
+        if (noiseVol > Config::SFX_VOLUME * 0.6f)
+            noiseVol = Config::SFX_VOLUME * 0.6f;
         SetSoundVolume(m_roadNoise, m_muted ? 0.0f : noiseVol);
         PlayRoadNoise();
     } else {
