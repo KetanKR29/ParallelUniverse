@@ -3,14 +3,23 @@
 #include <cstdlib>
 #include <ctime>
 
-ObstacleManager::ObstacleManager() : m_lastSpawnZ(0.0f), m_nextSpacing(0.0f) {
+ObstacleManager::ObstacleManager() : m_lastSpawnZ(0.0f), m_nextSpacing(0.0f), m_runTime(0.0f) {
     std::srand(static_cast<unsigned int>(std::time(nullptr)));
     m_nextSpacing = Config::OBSTACLE_MIN_SPACING +
         static_cast<float>(std::rand()) / RAND_MAX *
         (Config::OBSTACLE_MAX_SPACING - Config::OBSTACLE_MIN_SPACING);
 }
 
-void ObstacleManager::Update(float preyZ, float /*dt*/) {
+void ObstacleManager::Update(float preyZ, float dt) {
+    // Difficulty ramp: shrink spacing toward MIN over OBSTACLE_RAMP_TIME seconds
+    m_runTime += dt;
+    float rampT = m_runTime / Config::OBSTACLE_RAMP_TIME;
+    if (rampT > 1.0f) rampT = 1.0f;
+    float maxSpacing = Config::OBSTACLE_MAX_SPACING -
+        rampT * Config::OBSTACLE_RAMP_MAX_REDUCTION;
+    if (maxSpacing < Config::OBSTACLE_MIN_SPACING)
+        maxSpacing = Config::OBSTACLE_MIN_SPACING;
+
     float spawnZ = preyZ - Config::OBSTACLE_SPAWN_AHEAD;
 
     // Spawn new obstacle when the spawn point passes the last spawn point
@@ -23,7 +32,7 @@ void ObstacleManager::Update(float preyZ, float /*dt*/) {
         m_lastSpawnZ = spawnZ;
         m_nextSpacing = Config::OBSTACLE_MIN_SPACING +
             static_cast<float>(std::rand()) / RAND_MAX *
-            (Config::OBSTACLE_MAX_SPACING - Config::OBSTACLE_MIN_SPACING);
+            (maxSpacing - Config::OBSTACLE_MIN_SPACING);
     }
 
     // Deactivate obstacles far behind the prey

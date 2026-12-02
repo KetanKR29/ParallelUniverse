@@ -176,6 +176,9 @@ constexpr float OBSTACLE_SPAWN_AHEAD = 150.0f;
 constexpr float OBSTACLE_MIN_SPACING = 25.0f;
 constexpr float OBSTACLE_MAX_SPACING = 45.0f;
 constexpr float OBSTACLE_DESPAWN_BEHIND = 30.0f;
+// Difficulty ramp: spacing shrinks toward MIN over the first N seconds
+constexpr float OBSTACLE_RAMP_TIME = 60.0f;   // seconds to reach max difficulty
+constexpr float OBSTACLE_RAMP_MAX_REDUCTION = 15.0f; // max spacing reduction
 constexpr float OBSTACLE_SIZE_X = 2.5f;
 constexpr float OBSTACLE_SIZE_Y = 1.5f;
 constexpr float OBSTACLE_SIZE_Z = 2.5f;

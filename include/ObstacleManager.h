@@ -15,6 +15,9 @@ struct ObstacleZLess {
 // std::vector.
 // Behaviour: Uses Heap<T> (O(log n) push/pop, O(1) top) for obstacle
 // storage; O(n) scan for lane queries and despawn.
+// Difficulty ramp: obstacle spawn spacing shrinks toward MIN over the first
+// OBSTACLE_RAMP_TIME seconds, making obstacles spawn more frequently as the
+// run progresses.
 class ObstacleManager {
 public:
     ObstacleManager();
@@ -36,4 +39,5 @@ private:
     Heap<Obstacle, ObstacleZLess> m_obstacles;
     float m_lastSpawnZ;
     float m_nextSpacing;
+    float m_runTime;      // seconds elapsed in the current run (for ramp)
 };
