@@ -23,6 +23,7 @@
 #include "Renderer.h"
 #include "Props.h"
 #include "ScreenFX.h"
+#include "SpeedLines.h"
 #include "raylib.h"
 #include <memory>
 
@@ -64,6 +65,7 @@ private:
     Props m_props;
     ParticleSystem m_particles;
     ScreenFX m_screenFX;
+    SpeedLines m_speedLines;
     float m_bestScore;
 
     Config::Universe m_universe;

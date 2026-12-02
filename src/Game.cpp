@@ -41,6 +41,7 @@ Game::Game()
 
     // Initialise screen effects (needs OpenGL context).
     m_screenFX.Init();
+    m_speedLines.Init();
 
     // Do NOT Restart() here — the game opens on the animated main menu.
     // Restart() is called when the player clicks PLAY.
@@ -300,6 +301,9 @@ void Game::Update() {
 
     m_audio.Update(deltaTime);
 
+    // Speed lines: faster = more visible
+    m_speedLines.Update(m_prey.GetSpeed(), deltaTime);
+
     m_score = m_distanceTravelled;
 }
 
@@ -448,6 +452,9 @@ void Game::Draw() {
 
     // 2D screen effects (hit flash, switch flash, vignette) before HUD.
     m_screenFX.Draw2D();
+
+    // Speed lines (over 3D scene, below HUD)
+    m_speedLines.Draw();
 
     // Transition overlay (drawn on top of 3D, below HUD)
     m_universeManager.DrawTransition();
