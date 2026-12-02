@@ -32,6 +32,7 @@ Car::Car(float maxSpeed, float acceleration, float laneChangeSpeed, int maxHp)
       m_yaw(0.0f),
       m_roll(0.0f),
       m_pitch(0.0f),
+      m_blinkerTimer(0.0f),
       m_wheelSpin(0.0f),
       m_suspensionOffset(0.0f),
       m_hp(maxHp),
@@ -130,6 +131,13 @@ void Car::Update(float dt) {
     // Visual-only: wheel spin scales with speed (degrees per second).
     m_wheelSpin += m_speed * 120.0f * dt;
     if (m_wheelSpin > 360.0f) m_wheelSpin -= 360.0f;
+
+    // Visual-only: lane-change blinker (flashes while changing lanes)
+    if (m_currentLane != m_targetLane) {
+        m_blinkerTimer += dt;
+    } else {
+        m_blinkerTimer = 0.0f;
+    }
 
     // Visual-only: suspension bounce (sine based on speed + time).
     m_suspensionOffset =

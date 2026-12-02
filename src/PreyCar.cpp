@@ -162,6 +162,25 @@ void PreyCar::Draw(Config::Universe u) const {
              VisualConfig::Car::TaillightWidth, VisualConfig::Car::TaillightHeight,
              VisualConfig::Car::TaillightDepth, taillight);
 
+    // ---- Blinker lights: amber, flash while changing lanes ----
+    if (IsBlinking()) {
+        float flash = 0.5f + 0.5f * std::sinf(GetTime() * 10.0f);
+        if (flash > 0.5f) {
+            Color blinker = {255, 180, 0, 255};
+            float blinkerY = Config::CAR_HEIGHT * 0.35f;
+            float blinkerZ = Config::CAR_LENGTH * 0.55f;
+            float blinkerX = Config::CAR_WIDTH * 0.35f;
+            DrawCube({-blinkerX, blinkerY, blinkerZ},
+                     VisualConfig::Car::TaillightWidth * 0.8f,
+                     VisualConfig::Car::TaillightHeight * 0.8f,
+                     VisualConfig::Car::TaillightDepth * 0.8f, blinker);
+            DrawCube({blinkerX, blinkerY, blinkerZ},
+                     VisualConfig::Car::TaillightWidth * 0.8f,
+                     VisualConfig::Car::TaillightHeight * 0.8f,
+                     VisualConfig::Car::TaillightDepth * 0.8f, blinker);
+        }
+    }
+
     // ---- Glowing blue underbody strip (centre, bottom) ----
     Color underbody = {0, 160, 255, 220};
     DrawCube({0.0f, 0.05f, 0.0f},

@@ -32,6 +32,9 @@ public:
     bool IsCaught() const { return m_caught; }
     bool IsBraking() const { return m_brake; }
     bool IsAccelerating() const { return m_accelerate; }
+
+    // Blinker state (true while changing lanes)
+    bool IsBlinking() const { return m_blinkerTimer > 0.0f; }
     void Hit();
     void TakeDamage(int dmg);
     void ResetHP();
@@ -55,6 +58,9 @@ protected:
     mutable float m_yaw;
     mutable float m_roll;
     mutable float m_pitch;
+
+    // Visual-only: lane-change blinker timer (flashes amber side lights)
+    mutable float m_blinkerTimer;
 
     // Visual-only: wheel spin angle (degrees) and suspension bounce offset.
     mutable float m_wheelSpin;
