@@ -1,0 +1,28 @@
+# Build outputs
+cmake-build-debug/
+build/
+*.exe
+*.dll
+*.o
+*.obj
+*.a
+*.lib
+CMakeCache.txt
+CMakeFiles/
+CMakeFiles.make
+cmake_install.cmake
+Makefile
+compile_commands.json
+Testing/
+Testing.TemporaryFiles/
+*.cmake
+
+# IDE
+.idea/
+.vscode/
+*.code-workspace
+
+# OS
+.DS_Store
+Thumbs.db
+raylib-src
