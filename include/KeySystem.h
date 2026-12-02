@@ -49,5 +49,5 @@ private:
     float m_portalSpawnInterval;
 
     void SpawnPortal(float preyZ, float distanceTravelled,
-                     const ObstacleManager& obstacles);
+                     ObstacleManager& obstacles);
 };
