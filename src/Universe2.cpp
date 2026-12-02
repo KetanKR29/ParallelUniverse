@@ -109,14 +109,13 @@ void Universe2::Update(float dt, UniverseContext& ctx) {
     BoundingBox preyBounds = ctx.prey->GetBounds();
     BoundingBox hunterBounds = ctx.hunter->GetBounds();
 
-    // Prey vs obstacles: hit + damage + lose 1 HP
+    // Prey vs obstacles: hit + slowdown + shake + sound (no HP damage)
     const auto& obsData2 = ctx.obstacles->GetObstacles().Data();
     for (const auto& obs : obsData2) {
         if (!obs.IsActive()) continue;
         if (Collision::CheckBoxes(preyBounds, obs.GetBounds())) {
             if (!ctx.prey->IsInvulnerable()) {
                 ctx.prey->Hit();
-                ctx.prey->TakeDamage(Config::PROJECTILE_DAMAGE);
                 ctx.audio->PlayObstacleCrash();
                 ctx.camera->TriggerShake(
                     VisualConfig::ShakeStrength,
