@@ -85,8 +85,8 @@ void Props::GenerateSegmentProps(SegmentProps& seg, Config::Universe u) const {
             type = static_cast<int>(SeededRandom(s + 3u) * 3.0f);
             if (type > 2) type = 2;
         } else {
-            type = static_cast<int>(SeededRandom(s + 3u) * 4.0f);
-            if (type > 3) type = 3;
+            // U1: lamp post (1), sign (2), rock (3) — no trees (type 0 removed)
+            type = static_cast<int>(SeededRandom(s + 3u) * 3.0f) + 1;
         }
 
         // Scale variation.
@@ -157,7 +157,6 @@ void Props::Draw(Config::Universe u, float cameraZ, float blend) const {
                 }
             } else {
                 switch (p.type) {
-                    case 0: DrawTree(p, u, b); break;
                     case 1: DrawLampPost(p, u, b); break;
                     case 2: DrawSign(p, u, b); break;
                     case 3: DrawRock(p, u, b); break;
@@ -170,24 +169,6 @@ void Props::Draw(Config::Universe u, float cameraZ, float blend) const {
 // ---------------------------------------------------------------------------
 // U1 props
 // ---------------------------------------------------------------------------
-
-void Props::DrawTree(const PropInstance& p, Config::Universe /*u*/,
-                     float /*blend*/) const {
-    float trunkY = VisualConfig::Props::TreeTrunkHeight * 0.5f;
-    float trunkRad = VisualConfig::Props::TreeTrunkRadius * p.scale;
-    float trunkH = VisualConfig::Props::TreeTrunkHeight * p.scale;
-    float foliageRad = VisualConfig::Props::TreeFoliageRadius * p.scale;
-
-    Vector3 trunkPos = {p.position.x, p.position.y + trunkY, p.position.z};
-    DrawCylinder(trunkPos, trunkRad, trunkRad, trunkH,
-                 VisualConfig::Props::TreeFoliageSlices, {101, 67, 33, 255});
-
-    Vector3 foliagePos = {p.position.x, p.position.y + trunkH + foliageRad * 0.5f,
-                          p.position.z};
-    DrawCylinder(foliagePos, foliageRad * 0.9f, foliageRad * 0.3f,
-                 foliageRad * 2.0f, VisualConfig::Props::TreeFoliageSlices,
-                 {34, 139, 34, 255});
-}
 
 void Props::DrawLampPost(const PropInstance& p, Config::Universe u,
                          float /*blend*/) const {
