@@ -14,7 +14,7 @@ public:
     KeySystem();
 
     void Update(float preyZ, float distanceTravelled, float dt,
-                const ObstacleManager& obstacles);
+                ObstacleManager& obstacles);
     void Draw(Config::Universe u) const;
 
     bool IsUnlocked() const { return m_universeSwitchUnlocked; }
