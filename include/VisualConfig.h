@@ -293,6 +293,7 @@ namespace ScreenFX {
     // Hit flash
     constexpr float HitFlashAlpha = 90;     // ~0.35 alpha
     constexpr float HitFlashDuration = 0.25f;
+    constexpr float HitFlashImpactAlpha = 180; // white impact frame alpha
 
     // Switch effect
     constexpr float SwitchDuration = 0.5f;

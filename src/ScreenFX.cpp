@@ -95,14 +95,25 @@ float ScreenFX::GetFovPulse() const {
 
 void ScreenFX::DrawHitFlash() const {
     if (m_hitFlashTimer <= 0.0f) return;
-    if (m_quality == 0 && m_switchTimer <= 0.0f) {
-        // LOW still shows hit flash
-    }
+
     float t = m_hitFlashTimer / VisualConfig::ScreenFX::HitFlashDuration;
-    unsigned char alpha =
+    // t = 1 at hit start, 0 at end
+
+    // White impact frame at the very start of the hit (first ~20% of duration)
+    if (t > 0.8f) {
+        float impactProgress = (t - 0.8f) / 0.2f; // 0 -> 1 within impact window
+        unsigned char impactAlpha =
+            (unsigned char)(VisualConfig::ScreenFX::HitFlashImpactAlpha *
+                            (1.0f - impactProgress));
+        DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(),
+                      {255, 255, 255, impactAlpha});
+    }
+
+    // Red afterglow that fades out over the full duration
+    unsigned char afterglowAlpha =
         (unsigned char)(VisualConfig::ScreenFX::HitFlashAlpha * t);
     DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(),
-                  {255, 0, 0, alpha});
+                  {255, 0, 0, afterglowAlpha});
 }
 
 void ScreenFX::DrawSwitchEffect() const {
