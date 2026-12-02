@@ -12,6 +12,7 @@
 #include "Config.h"
 #include "WeaponSystem.h"
 #include "ParticleSystem.h"
+#include "VisualConfig.h"
 
 Universe2::Universe2() : m_entered(false) {}
 
@@ -117,6 +118,9 @@ void Universe2::Update(float dt, UniverseContext& ctx) {
                 ctx.prey->Hit();
                 ctx.prey->TakeDamage(Config::PROJECTILE_DAMAGE);
                 ctx.audio->PlayObstacleCrash();
+                ctx.camera->TriggerShake(
+                    VisualConfig::ShakeStrength,
+                    VisualConfig::ShakeDuration);
             }
         }
     }
@@ -127,6 +131,9 @@ void Universe2::Update(float dt, UniverseContext& ctx) {
         if (Collision::CheckBoxes(hunterBounds, obs.GetBounds())) {
             if (!ctx.hunter->IsInvulnerable()) {
                 ctx.hunter->Hit();
+                ctx.camera->TriggerShake(
+                    VisualConfig::ShakeStrength * 0.5f,
+                    VisualConfig::ShakeDuration * 0.5f);
             }
         }
     }
@@ -141,6 +148,9 @@ void Universe2::Update(float dt, UniverseContext& ctx) {
                                    Config::PROJECTILE_SPEED_FACTOR);
                 if (ctx.prey->GetSpeed() < Config::MIN_SPEED)
                     ctx.prey->SetSpeed(Config::MIN_SPEED);
+                ctx.camera->TriggerShake(
+                    VisualConfig::ShakeStrength,
+                    VisualConfig::ShakeDuration);
             }
             proj.Kill();
             proj.MarkKilled();
@@ -164,6 +174,9 @@ void Universe2::Update(float dt, UniverseContext& ctx) {
         *ctx.state = Config::GameState::GAME_OVER;
         ctx.audio->StopEngineLoop();
         ctx.audio->PlayGameOverSting();
+        ctx.camera->TriggerShake(
+            VisualConfig::ShakeStrength * 2.0f,
+            VisualConfig::ShakeDuration * 2.0f);
     }
 }
 

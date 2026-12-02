@@ -10,6 +10,7 @@
 #include "CameraController.h"
 #include "Collision.h"
 #include "Config.h"
+#include "VisualConfig.h"
 
 Universe1::Universe1() : m_entered(false) {}
 
@@ -77,6 +78,9 @@ void Universe1::Update(float dt, UniverseContext& ctx) {
                 ctx.prey->Hit();
                 ctx.prey->TakeDamage(Config::PROJECTILE_DAMAGE);
                 ctx.audio->PlayObstacleCrash();
+                ctx.camera->TriggerShake(
+                    VisualConfig::ShakeStrength,
+                    VisualConfig::ShakeDuration);
             }
         }
     }
@@ -87,6 +91,9 @@ void Universe1::Update(float dt, UniverseContext& ctx) {
         if (Collision::CheckBoxes(hunterBounds, obs.GetBounds())) {
             if (!ctx.hunter->IsInvulnerable()) {
                 ctx.hunter->Hit();
+                ctx.camera->TriggerShake(
+                    VisualConfig::ShakeStrength * 0.5f,
+                    VisualConfig::ShakeDuration * 0.5f);
             }
         }
     }
@@ -98,6 +105,9 @@ void Universe1::Update(float dt, UniverseContext& ctx) {
         *ctx.state = Config::GameState::GAME_OVER;
         ctx.audio->StopEngineLoop();
         ctx.audio->PlayGameOverSting();
+        ctx.camera->TriggerShake(
+            VisualConfig::ShakeStrength * 2.0f,
+            VisualConfig::ShakeDuration * 2.0f);
     }
 }
 
