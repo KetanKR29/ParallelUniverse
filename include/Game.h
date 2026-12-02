@@ -39,6 +39,8 @@ private:
     void DrawWorld(Config::Universe target, float blend);
     void Restart();
     void HandleUniverseSwitch();
+    void SaveBestScore();
+    float LoadBestScore();
 
     // Build the non-owning context passed to universe/AI updates.
     UniverseContext BuildContext();

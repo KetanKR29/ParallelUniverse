@@ -4,6 +4,7 @@
 #include <sstream>
 #include <memory>
 #include <cmath>
+#include <fstream>
 
 #include "rlgl.h"
 
@@ -47,6 +48,9 @@ Game::Game()
 
     // Do NOT Restart() here — the game opens on the animated main menu.
     // Restart() is called when the player clicks PLAY.
+
+    // Load persisted best score from disk
+    m_bestScore = LoadBestScore();
 }
 
 Game::~Game() {
@@ -185,10 +189,12 @@ void Game::Update() {
         if (action == UIMenuAction::Restart) {
             if (m_score > m_bestScore) m_bestScore = m_score;
             m_ui.SetBestScore(m_bestScore);
+            SaveBestScore();
             Restart();
         } else if (action == UIMenuAction::MainMenu) {
             if (m_score > m_bestScore) m_bestScore = m_score;
             m_ui.SetBestScore(m_bestScore);
+            SaveBestScore();
             m_state = Config::GameState::MAIN_MENU;
         }
         m_audio.Update(GetFrameTime());
@@ -507,4 +513,25 @@ void Game::Run() {
         Draw();
     }
     CloseWindow();
+}
+
+// ---- Best score persistence (simple text file next to the executable) ----
+
+// Returns the path to the best-score file (next to the executable).
+static std::string BestScorePath() {
+    return "best_score.txt";
+}
+
+float Game::LoadBestScore() {
+    std::ifstream file(BestScorePath());
+    if (!file.is_open()) return 0.0f;
+    float value = 0.0f;
+    file >> value;
+    return value;
+}
+
+void Game::SaveBestScore() {
+    std::ofstream file(BestScorePath(), std::ios::trunc);
+    if (!file.is_open()) return;
+    file << static_cast<int>(m_bestScore);
 }
