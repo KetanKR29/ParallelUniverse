@@ -197,7 +197,7 @@ void Game::Update() {
             SaveBestScore();
             m_state = Config::GameState::MAIN_MENU;
         }
-        m_audio.Update(GetFrameTime());
+        m_audio.Update(GetFrameTime(), m_prey.GetSpeed());
         return;
     }
 
@@ -277,7 +277,7 @@ void Game::Update() {
         m_camera.Update(m_prey.GetPosition(), deltaTime, m_prey.GetSpeed());
         m_audio.SetEngineSpeed(m_prey.GetSpeed() / Config::MAX_SPEED);
         m_audio.PlayEngineLoop();
-        m_audio.Update(deltaTime);
+        m_audio.Update(deltaTime, m_prey.GetSpeed());
         return;
     }
 
