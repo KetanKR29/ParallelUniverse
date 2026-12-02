@@ -61,6 +61,7 @@ private:
     Sound m_gameOverSting;
     Sound m_menuClick;
     Sound m_music;
+    Sound m_roadNoise;  // tire/road rumble while moving
 
     bool m_initialised;
     bool m_muted;
