@@ -395,7 +395,7 @@ void UIManager::DrawControls() {
     KeyHint hints[] = {
         {"W / S", "Accelerate / brake"},
         {"A / D", "Change lane"},
-        {"SPACE", "Switch universe (collect key first)"},
+        {"PORTAL", "Drive through to travel universes"},
         {"F2", "Cycle visual quality (LOW/MED/HIGH)"},
         {"F4", "Toggle lighting (legacy)"},
         {"P", "Pause"},
@@ -626,15 +626,18 @@ void UIManager::DrawHud(Config::Universe universe, Car& prey, Car& hunter,
                       std::to_string(static_cast<int>(cd + 0.5f)) + "s")
                          .c_str(),
                      10, 260, 20, VisualConfig::UI::TextPrimary);
+        } else if (keySystem.IsPortalActive()) {
+            DrawText("PORTAL AHEAD - DRIVE THROUGH TO SWITCH", 10, 260, 20,
+                     VisualConfig::UI::TextPrimary);
         } else {
-            DrawText("SWITCH READY (SPACE)", 10, 260, 20,
+            DrawText("PORTAL COMING SOON", 10, 260, 20,
                      VisualConfig::UI::TextPrimary);
         }
     }
 
     // Collect banner
     if (keySystem.GetCollectBannerRemaining() > 0.0f) {
-        DrawText("KEY COLLECTED - PRESS SPACE TO SWITCH UNIVERSE",
+        DrawText("KEY COLLECTED - DRIVE THROUGH PORTAL TO TRAVEL UNIVERSES",
                  Config::WINDOW_WIDTH / 2 - 240,
                  Config::WINDOW_HEIGHT / 2 - 40, 20, {255, 215, 0, 255});
     }
