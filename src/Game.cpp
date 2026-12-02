@@ -210,18 +210,18 @@ void Game::Update() {
     }
 
     // ---- Universe switch requests (only when not transitioning) ----
+    // Switching is now portal-driven only: drive through an active portal.
+    // The SPACE key no longer switches universes.
     if (!m_universeManager.IsTransitioning()) {
-        if (IsKeyPressed(KEY_SPACE)) {
-            if (!m_keySystem.IsUnlocked()) {
-                m_lockedMessageTimer = 2.0f;
-            } else {
-                Config::Universe target =
-                    (m_universe == Config::Universe::ONE)
-                        ? Config::Universe::TWO
-                        : Config::Universe::ONE;
-                m_universeManager.RequestSwitch(m_universe, target);
-                m_audio.PlaySwitchWhoosh();
-            }
+        if (m_keySystem.IsPortalActive() &&
+            m_keySystem.TryTriggerPortal(m_prey.GetPosition(),
+                                         m_distanceTravelled)) {
+            Config::Universe target =
+                (m_universe == Config::Universe::ONE)
+                    ? Config::Universe::TWO
+                    : Config::Universe::ONE;
+            m_universeManager.RequestSwitch(m_universe, target);
+            m_audio.PlaySwitchWhoosh();
         }
         if (Config::DEBUG_FREE_SWITCH) {
             if (IsKeyPressed(KEY_ONE) &&

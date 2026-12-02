@@ -576,6 +576,16 @@ void UIManager::DrawHud(Config::Universe universe, Car& prey, Car& hunter,
                  10, 210, 20, VisualConfig::UI::TextPrimary);
     }
 
+    // Portal status / distance (shown after key collected)
+    if (keySystem.IsUnlocked() && keySystem.IsPortalActive()) {
+        float portalDist = keySystem.GetPortalPosition().z -
+                           prey.GetPosition().z;
+        if (portalDist < 0.0f) portalDist = 0.0f;
+        DrawText(("PORTAL " + std::to_string(static_cast<int>(portalDist)) +
+                  " m").c_str(),
+                 10, 235, 20, {0, 255, 255, 255});
+    }
+
     // Fire rate (Universe 2)
     if (universe == Config::Universe::TWO) {
         float fireRate = weaponSystem.GetFireRate();
@@ -630,7 +640,7 @@ void UIManager::DrawHud(Config::Universe universe, Car& prey, Car& hunter,
     }
 
     if (!gameOver) {
-        DrawText("W/S = accel/brake  A/D = lane  SPACE = switch  P = pause  ESC = close",
+        DrawText("W/S = accel/brake  A/D = lane  Drive through PORTAL = switch  P = pause  ESC = close",
                  10, Config::WINDOW_HEIGHT - 30, 18,
                  VisualConfig::UI::TextDim);
     }

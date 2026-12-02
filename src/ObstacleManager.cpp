@@ -66,3 +66,18 @@ bool ObstacleManager::IsLaneBlocked(int lane, float zAhead, float dist) const {
     }
     return false;
 }
+
+void ObstacleManager::ClearRadius(float x, float z, float radius) {
+    // Rebuild heap excluding obstacles within radius of (x, z)
+    float radiusSq = radius * radius;
+    auto active = m_obstacles.FindAll([x, z, radiusSq](const Obstacle& o) {
+        if (!o.IsActive()) return false;
+        float dx = o.GetPosition().x - x;
+        float dz = o.GetPosition().z - z;
+        return dx * dx + dz * dz > radiusSq;  // keep obstacles OUTSIDE radius
+    });
+    m_obstacles.Clear();
+    for (const auto& o : active) {
+        m_obstacles.Push(o);
+    }
+}

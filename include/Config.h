@@ -125,6 +125,15 @@ constexpr float KEY_BOB_HEIGHT = 0.3f;
 constexpr float KEY_SPIN_SPEED = 120.0f;
 constexpr float KEY_HOVER_Y = 1.5f;
 
+// Portals (drive-through universe switch after key collected)
+constexpr float PORTAL_SPAWN_MIN_DISTANCE = 200.0f;  // min metres after key
+constexpr float PORTAL_SPAWN_MAX_DISTANCE = 300.0f;  // max metres after key
+constexpr float PORTAL_SPAWN_AHEAD = 150.0f;         // metres ahead of prey
+constexpr float PORTAL_TRIGGER_RADIUS = 2.5f;        // drive-through radius
+constexpr float PORTAL_HOVER_Y = 1.5f;
+constexpr float PORTAL_SPIN_SPEED = 90.0f;
+constexpr int PORTAL_CLEAR_RADIUS = 8;               // clear obstacles around portal
+
 constexpr float SWITCH_COOLDOWN = 3.0f;
 constexpr float SWITCH_TRANSITION_TIME = 0.6f;
 constexpr float SWITCH_INVULN_TIME = 1.5f;

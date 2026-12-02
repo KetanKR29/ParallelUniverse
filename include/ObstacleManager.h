@@ -28,6 +28,10 @@ public:
     // O(n) scan - is the lane blocked by an obstacle ahead within dist?
     bool IsLaneBlocked(int lane, float zAhead, float dist) const;
 
+    // Deactivate all obstacles within radius of point (used to clear space
+    // around a newly spawned portal so nothing blocks the drive-through).
+    void ClearRadius(float x, float z, float radius);
+
 private:
     Heap<Obstacle, ObstacleZLess> m_obstacles;
     float m_lastSpawnZ;
