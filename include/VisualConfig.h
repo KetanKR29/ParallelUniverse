@@ -304,15 +304,17 @@ namespace ScreenFX {
     constexpr float VignetteAlpha = 70;     // base low alpha
     constexpr float VignetteSpeedAlphaAdd = 40; // alpha added at max speed
 
-    // Screen shake
-    constexpr float ShakeDuration = 0.35f;   // seconds
-    constexpr float ShakeStrength = 0.5f;    // world units
-    constexpr float ShakeFrequency = 18.0f;  // oscillations per second
-
     // Quality
     constexpr float LowFpsThreshold = 45.0f;
     constexpr float LowFpsHoldSeconds = 3.0f;
 } // namespace ScreenFX
+
+// ---------------------------------------------------------------------------
+// Screen shake (world-space camera jitter, applied by CameraController)
+// ---------------------------------------------------------------------------
+constexpr float ShakeDuration = 0.35f;   // seconds
+constexpr float ShakeStrength = 0.5f;    // world units
+constexpr float ShakeFrequency = 18.0f;  // oscillations per second
 
 // ---------------------------------------------------------------------------
 // UI visuals (menus, panels, buttons, fade transitions)
