@@ -532,6 +532,15 @@ void UIManager::DrawHud(Config::Universe universe, Car& prey, Car& hunter,
                  .c_str(),
              10, 110, 20, VisualConfig::UI::TextPrimary);
 
+    // Last HP warning: pulsing red text when down to final hit
+    if (prey.GetHP() <= 1 && prey.GetHP() > 0) {
+        float pulse = 0.5f + 0.5f * std::sinf(GetTime() * 6.0f);
+        unsigned char alpha = static_cast<unsigned char>(200 * pulse);
+        DrawText("LAST HP!", 10, 135, 24,
+                 {255, static_cast<unsigned char>(50 * pulse),
+                      static_cast<unsigned char>(50 * pulse), alpha});
+    }
+
     // ---- Speedometer: top-right, dashboard style ----
     float kmh = prey.GetSpeed() * 3.6f;
     std::string speedText = std::to_string(static_cast<int>(kmh)) + " km/h";
