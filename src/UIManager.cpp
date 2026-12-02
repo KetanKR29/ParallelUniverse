@@ -535,7 +535,7 @@ void UIManager::DrawHud(Config::Universe universe, Car& prey, Car& hunter,
                  .c_str(),
              10, 110, 20, VisualConfig::UI::TextPrimary);
 
-    // Hunter gap
+    // Hunter gap with direction arrow
     float rawGap = hunter.GetPosition().z - prey.GetPosition().z;
     Color gapColour = (followLimiter.IsBlocked() &&
                        universe == Config::Universe::TWO)
@@ -543,10 +543,14 @@ void UIManager::DrawHud(Config::Universe universe, Car& prey, Car& hunter,
                           : VisualConfig::UI::TextPrimary;
     std::string gapText;
     if (universe == Config::Universe::TWO) {
-        gapText = "Hunter ahead: " +
+        // Hunter is ahead when rawGap < 0 (closer to road end / -Z)
+        gapText = (rawGap < 0.0f ? "v " : "^ ") +
+                  std::string("Hunter ahead: ") +
                   std::to_string(static_cast<int>(-rawGap)) + " u";
     } else {
-        gapText = "Hunter behind: " +
+        // Hunter is behind when rawGap > 0
+        gapText = (rawGap > 0.0f ? "^ " : "v ") +
+                  std::string("Hunter behind: ") +
                   std::to_string(static_cast<int>(rawGap)) + " u";
     }
     DrawText(gapText.c_str(), 10, 135, 20, gapColour);
