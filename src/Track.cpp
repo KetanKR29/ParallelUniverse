@@ -157,14 +157,21 @@ void Track::DrawRoad(float cameraZ, Config::Universe u) const {
     const float dashStep = dashLength + dashGap;
     const float dashZ = 0.35f;  // thickness along Z
     const int laneCount = Config::LANE_COUNT;
+
+    // True backmost segment edge (lowest zEnd), not just m_segments.back()
+    // which depends on vector order after in-place recycling. Without this,
+    // dashes disappear ahead of the car once recycled segments extend past
+    // m_segments.back().zEnd, then reappear only when that segment is
+    // recycled again.
+    float minZ = cameraZ - 300.0f;
+    for (const auto& seg : m_segments) {
+        if (seg.zEnd < minZ) minZ = seg.zEnd;
+    }
+
     for (int lane = 0; lane < laneCount - 1; ++lane) {
         float dividerX = Config::DIVIDER_X[lane];
         // Global alignment: start from ROAD_START_Z and step backwards.
         float zCursor = Config::ROAD_START_Z;
-        // Step back until we pass the furthest back segment end.
-        float minZ = m_segments.empty()
-                         ? cameraZ - 300.0f
-                         : m_segments.back().zEnd;
         while (zCursor > minZ) {
             float dashStart = zCursor;
             float dashEnd = zCursor - dashLength;
