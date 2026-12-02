@@ -117,6 +117,19 @@ void Track::DrawGround(float cameraZ, Config::Universe u) const {
 
         rlEnd();
 
+        // U1 ground grid: subtle dashed lines along Z (no cross-grid, low alpha)
+        if (u == Config::Universe::ONE) {
+            const float gridY = groundY + 0.02f;
+            const float gridThickness = 0.03f;
+            Color gridColour = {200, 200, 200, 60};  // faint grey-white
+            // Lines along Z at road edges and lane dividers
+            float gridXs[4] = {-6.0f, -2.0f, 2.0f, 6.0f};
+            for (float gx : gridXs) {
+                DrawCube({gx, gridY, zSegStart}, gridThickness, 0.04f,
+                         stripDepth, gridColour);
+            }
+        }
+
         // U2 neon grid lines: thin brighter boxes every 10 units, along X and Z.
         if (u == Config::Universe::TWO) {
             const float gridY = groundY + 0.03f;
