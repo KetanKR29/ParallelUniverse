@@ -47,6 +47,9 @@ public:
     // Fog is removed entirely; these are no-ops kept for call-site stability.
     void SetFogEnabled(int /*enabled*/) {}
 
+    // Set camera Z for sky parallax (called by Game each frame).
+    void SetCameraZ(float z);
+
 private:
     Vector3 SkyTop(Config::Universe u) const;
     Vector3 SkyHorizon(Config::Universe u) const;
