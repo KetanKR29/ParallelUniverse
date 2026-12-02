@@ -31,6 +31,7 @@ Car::Car(float maxSpeed, float acceleration, float laneChangeSpeed, int maxHp)
       m_laneChangeSpeed(laneChangeSpeed),
       m_yaw(0.0f),
       m_roll(0.0f),
+      m_pitch(0.0f),
       m_wheelSpin(0.0f),
       m_suspensionOffset(0.0f),
       m_hp(maxHp),

@@ -41,20 +41,25 @@ void HunterCar::Draw(Config::Universe u) const {
 
     float targetYaw = 0.0f;
     float targetRoll = 0.0f;
+    float targetPitch = 0.0f;
     if (m_currentLane != m_targetLane) {
         int dir = (m_targetLane > m_currentLane) ? 1 : -1;
         targetYaw = dir * Config::MAX_YAW_DEG;
         targetRoll = dir * Config::MAX_ROLL_DEG;
     }
+    // Pitch: nose dive on brake, rear squat on accelerate (visual only)
+    if (m_brake) targetPitch = -Config::MAX_PITCH_DEG;
+    else if (m_accelerate) targetPitch = Config::MAX_PITCH_DEG * 0.5f;
     float tiltLerp = 6.0f * GetFrameTime();
     if (tiltLerp > 1.0f) tiltLerp = 1.0f;
     float yaw = m_yaw + (targetYaw - m_yaw) * tiltLerp;
     float roll = m_roll + (targetRoll - m_roll) * tiltLerp;
+    float pitch = m_pitch + (targetPitch - m_pitch) * tiltLerp;
 
     rlPushMatrix();
     rlTranslatef(m_position.x, bodyY, m_position.z);
     rlRotatef(yaw, 0.0f, 1.0f, 0.0f);
-    rlRotatef(roll, 1.0f, 0.0f, 0.0f);
+    rlRotatef(roll + pitch, 1.0f, 0.0f, 0.0f);
 
     // Blob shadow
     VisualDraw::DrawBlobShadow({m_position.x, 0.0f, m_position.z},

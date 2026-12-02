@@ -62,6 +62,7 @@ constexpr float LANE_CHANGE_EPSILON = 0.01f;
 // Visual tilt
 constexpr float MAX_YAW_DEG = 12.0f;
 constexpr float MAX_ROLL_DEG = 4.0f;
+constexpr float MAX_PITCH_DEG = 3.0f;
 
 // Camera
 constexpr float CAMERA_OFFSET_Y = 5.0f;

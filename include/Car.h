@@ -31,6 +31,7 @@ public:
     bool IsInvulnerable() const { return m_hitTimer > 0.0f; }
     bool IsCaught() const { return m_caught; }
     bool IsBraking() const { return m_brake; }
+    bool IsAccelerating() const { return m_accelerate; }
     void Hit();
     void TakeDamage(int dmg);
     void ResetHP();
@@ -53,6 +54,7 @@ protected:
     float m_laneChangeSpeed;
     mutable float m_yaw;
     mutable float m_roll;
+    mutable float m_pitch;
 
     // Visual-only: wheel spin angle (degrees) and suspension bounce offset.
     mutable float m_wheelSpin;
