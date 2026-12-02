@@ -242,10 +242,11 @@ void Renderer::DrawSky(Config::Universe current, Config::Universe target,
             // keep static peaks; only parallax moves them.
             float py = horizonY;
 
-            // Draw mountain peak as a triangle silhouette
-            DrawTriangle({px - peakWidth * 0.5f, py + height},
-                         {px, py},
-                         {px + peakWidth * 0.5f, py + height},
+            // Draw mountain peak as a triangle silhouette rising UP from
+            // the horizon line (smaller Y = higher on screen).
+            DrawTriangle({px - peakWidth * 0.5f, py},            // base left at horizon
+                         {px, py - height},                      // apex above horizon
+                         {px + peakWidth * 0.5f, py},            // base right at horizon
                          mountainColour);
         }
     }
