@@ -314,51 +314,18 @@ void Game::HandleUniverseSwitch() {
     m_currentUniverse->Exit(ctx);
 
     if (from == Config::Universe::ONE && to == Config::Universe::TWO) {
-        // U1 -> U2: hunter goes ahead of prey
-        // Rebuild car list: HEAD -> Hunter -> Prey -> NULL, then Reverse
-        // so it reads HEAD -> Prey -> Hunter -> NULL for U2 logic? No -
-        // U2 hunter AI walks the list to find prey as next node, so
-        // HEAD -> Hunter -> Prey -> NULL is correct.
+        // U1 -> U2: hunter goes ahead of prey in the SAME lane.
+        // Placing the hunter directly in front (same lane, ahead by
+        // U2_HUNTER_LEAD) puts its line of fire in the prey's path,
+        // making incoming bullets harder to avoid.
+        // Rebuild car list: HEAD -> Hunter -> Prey -> NULL (U2 logic)
         m_carList.Clear();
         m_carList.PushBack(&m_hunter);
         m_carList.PushBack(&m_prey);
 
-        // Place hunter ahead of prey (prey.z - U2_HUNTER_LEAD)
+        // Place hunter directly in front of prey (same lane, ahead by U2_HUNTER_LEAD)
         int hunterLane = m_prey.GetCurrentLane();
         float hunterZ = m_prey.GetPosition().z - Config::U2_HUNTER_LEAD;
-
-        // Find a lane free of obstacles at the hunter's position
-        const auto& obsList = m_obstacles.GetObstacles();
-        bool laneBlocked = false;
-        for (const auto& obs : obsList.Data()) {
-            if (!obs.IsActive()) continue;
-            if (obs.GetLane() != hunterLane) continue;
-            float obsZ = obs.GetPosition().z;
-            if (obsZ < hunterZ && (hunterZ - obsZ) < 10.0f) {
-                laneBlocked = true;
-                break;
-            }
-        }
-        if (laneBlocked) {
-            int alt1 = (hunterLane + 1) % Config::LANE_COUNT;
-            int alt2 = (hunterLane + Config::LANE_COUNT - 1) % Config::LANE_COUNT;
-            bool alt1Blocked = false, alt2Blocked = false;
-            for (const auto& obs : obsList.Data()) {
-                if (!obs.IsActive()) continue;
-                if (obs.GetLane() == alt1) {
-                    float obsZ = obs.GetPosition().z;
-                    if (obsZ < hunterZ && (hunterZ - obsZ) < 10.0f)
-                        alt1Blocked = true;
-                }
-                if (obs.GetLane() == alt2) {
-                    float obsZ = obs.GetPosition().z;
-                    if (obsZ < hunterZ && (hunterZ - obsZ) < 10.0f)
-                        alt2Blocked = true;
-                }
-            }
-            if (!alt1Blocked) hunterLane = alt1;
-            else if (!alt2Blocked) hunterLane = alt2;
-        }
 
         m_hunter.SetPosition(Config::LANE_CENTER_X[hunterLane],
                              Config::CAR_HEIGHT * 0.5f, hunterZ);
