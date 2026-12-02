@@ -15,6 +15,7 @@ AudioManager::AudioManager()
       m_gameOverSting{0},
       m_menuClick{0},
       m_music{0},
+      m_roadNoise{0},
       m_initialised(false),
       m_muted(false),
       m_enginePitchTarget(1.0f),
@@ -39,6 +40,9 @@ void AudioManager::Init() {
     // ---- Procedural sound effects ----
     // Engine loop: low sine drone
     m_engineLoop = GenerateToneSound(110.0f, 1.0f, 0.3f);
+
+    // Road noise: low rumble that gets louder with speed
+    m_roadNoise = GenerateToneSound(60.0f, 2.0f, 0.2f);
 
     // Brake squeal: high noise burst
     m_brakeSqueal = GenerateToneSound(2000.0f, 0.5f, 0.5f);
@@ -80,6 +84,7 @@ void AudioManager::Shutdown() {
     UnloadSound(m_gameOverSting);
     UnloadSound(m_menuClick);
     UnloadSound(m_music);
+    UnloadSound(m_roadNoise);
     CloseAudioDevice();
     m_initialised = false;
 }
@@ -141,7 +146,7 @@ void AudioManager::SetEngineSpeed(float speedNormalised) {
     m_enginePitchTarget = pitch;
 }
 
-void AudioManager::Update(float dt) {
+void AudioManager::Update(float dt, float preySpeed) {
     if (!m_initialised) return;
 
     // Engine pitch follows speed
@@ -153,6 +158,17 @@ void AudioManager::Update(float dt) {
 
     SetSoundPitch(m_engineLoop, m_enginePitchCurrent);
     SetSoundVolume(m_engineLoop, m_muted ? 0.0f : Config::SFX_VOLUME * 0.25f);
+
+    // Road noise: louder as speed increases
+    if (preySpeed > 5.0f) {
+        float noiseVol = Config::SFX_VOLUME * 0.15f * (preySpeed / Config::MAX_SPEED);
+        if (noiseVol > Config::SFX_VOLUME * 0.4f)
+            noiseVol = Config::SFX_VOLUME * 0.4f;
+        SetSoundVolume(m_roadNoise, m_muted ? 0.0f : noiseVol);
+        PlayRoadNoise();
+    } else {
+        StopRoadNoise();
+    }
 
     UpdateMusic(dt);
 }
@@ -213,6 +229,16 @@ void AudioManager::PlayMenuClick() {
     if (!m_initialised || m_muted) return;
     SetSoundVolume(m_menuClick, Config::SFX_VOLUME);
     PlaySound(m_menuClick);
+}
+
+void AudioManager::PlayRoadNoise() {
+    if (!m_initialised || m_muted) return;
+    if (!IsSoundPlaying(m_roadNoise)) PlaySound(m_roadNoise);
+}
+
+void AudioManager::StopRoadNoise() {
+    if (!m_initialised) return;
+    StopSound(m_roadNoise);
 }
 
 void AudioManager::StartMusic(Config::Universe universe) {

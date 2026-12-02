@@ -35,15 +35,17 @@ public:
     void PlaySwitchWhoosh();
     void PlayGameOverSting();
     void PlayMenuClick();
+    void PlayRoadNoise();  // tire/road rumble, loops while moving
+    void StopRoadNoise();
 
     // Music (procedural looping track per universe)
     void StartMusic(Config::Universe universe);
     void StopMusic();
     void UpdateMusic(float dt);
 
-    // Update engine pitch based on speed (call every frame while playing)
+    // Update engine pitch and road noise based on speed (call every frame while playing)
     void SetEngineSpeed(float speedNormalised);
-    void Update(float dt);
+    void Update(float dt, float preySpeed);
 
 private:
     // Generate a procedural sound from a simple tone + envelope

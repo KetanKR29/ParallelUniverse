@@ -153,7 +153,7 @@ void Game::Update() {
         } else if (action == UIMenuAction::Quit) {
             m_quitRequested = true;
         }
-        m_audio.Update(GetFrameTime());
+        m_audio.Update(GetFrameTime(), m_prey.GetSpeed());
         return;
     }
 
@@ -165,7 +165,7 @@ void Game::Update() {
             m_state = Config::GameState::MAIN_MENU;
             m_audio.PlayMenuClick();
         }
-        m_audio.Update(GetFrameTime());
+        m_audio.Update(GetFrameTime(), m_prey.GetSpeed());
         return;
     }
 
@@ -179,7 +179,7 @@ void Game::Update() {
         } else if (action == UIMenuAction::MainMenu) {
             m_state = Config::GameState::MAIN_MENU;
         }
-        m_audio.Update(GetFrameTime());
+        m_audio.Update(GetFrameTime(), m_prey.GetSpeed());
         return;
     }
 
@@ -263,7 +263,7 @@ void Game::Update() {
         m_camera.SetFovOffset(m_screenFX.GetFovPulse());
         m_camera.Update(m_prey.GetPosition(), deltaTime, m_prey.GetSpeed());
         if (m_lockedMessageTimer > 0.0f) m_lockedMessageTimer -= deltaTime;
-        m_audio.Update(deltaTime);
+        m_audio.Update(deltaTime, m_prey.GetSpeed());
         return;
     }
 
@@ -339,7 +339,7 @@ void Game::Update() {
         exhaustTimer = 0.0f;
     }
 
-    m_audio.Update(deltaTime);
+    m_audio.Update(deltaTime, m_prey.GetSpeed());
 
     // Speed lines: faster = more visible
     m_speedLines.Update(m_prey.GetSpeed(), deltaTime);
