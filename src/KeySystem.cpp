@@ -15,7 +15,7 @@ KeySystem::KeySystem()
 }
 
 void KeySystem::Update(float preyZ, float distanceTravelled, float dt,
-                       const ObstacleManager& obstacles) {
+                       ObstacleManager& obstacles) {
     // Collect banner countdown
     if (m_collectBannerTimer > 0.0f) {
         m_collectBannerTimer -= dt;
@@ -115,7 +115,7 @@ void KeySystem::Update(float preyZ, float distanceTravelled, float dt,
 }
 
 void KeySystem::SpawnPortal(float preyZ, float distanceTravelled,
-                            const ObstacleManager& obstacles) {
+                            ObstacleManager& obstacles) {
     // Pick a random lane ahead of the prey
     int lane = std::rand() % Config::LANE_COUNT;
     float spawnZ = preyZ - Config::PORTAL_SPAWN_AHEAD;
