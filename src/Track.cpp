@@ -119,9 +119,9 @@ void Track::DrawGround(float cameraZ, Config::Universe u) const {
 
         // U1 ground grid: subtle dashed lines along Z (no cross-grid, low alpha)
         if (u == Config::Universe::ONE) {
-            const float gridY = groundY + 0.02f;
-            const float gridThickness = 0.03f;
-            Color gridColour = {200, 200, 200, 60};  // faint grey-white
+            const float gridY = groundY + 0.01f;  // flush with ground surface
+            const float gridThickness = 0.02f;    // thin, line-like
+            Color gridColour = {180, 180, 180, 90}; // faint grey-white
             // Lines along Z at road edges and lane dividers
             float gridXs[4] = {-6.0f, -2.0f, 2.0f, 6.0f};
             for (float gx : gridXs) {
