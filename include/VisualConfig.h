@@ -75,6 +75,10 @@ namespace Sky {
     // Distant mountains / skyline silhouettes
     constexpr int MountainLayerCount = 3;
     constexpr float MountainParallax[MountainLayerCount] = {0.05f, 0.12f, 0.22f};
+    constexpr float MountainBaseHeightU1 = 90.0f;
+    constexpr float MountainBaseHeightU2 = 70.0f;
+    constexpr Color MountainColorU1 = {55, 65, 85, 255};    // dark slate grey-blue
+    constexpr Color MountainColorU2 = {45, 15, 55, 255};    // dark purple
 } // namespace Sky
 
 // ---------------------------------------------------------------------------

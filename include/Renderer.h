@@ -52,4 +52,7 @@ private:
     Vector3 SkyHorizon(Config::Universe u) const;
     Vector3 SunColourScaled(Config::Universe u) const;
     Color ToColor(Vector3 v) const;
+
+    // Camera Z for sky parallax (set by Game each frame).
+    float m_cameraZ = 0.0f;
 };

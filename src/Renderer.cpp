@@ -41,6 +41,9 @@ float SeededRandom(unsigned int seed) {
 Renderer::Renderer() = default;
 Renderer::~Renderer() = default;
 
+// Set camera Z for sky parallax (called by Game each frame).
+void Renderer::SetCameraZ(float z) { m_cameraZ = z; }
+
 Vector3 Renderer::SkyTop(Config::Universe u) const {
     return (u == Config::Universe::TWO) ? VisualConfig::Sky::SkyTopU2
                                         : VisualConfig::Sky::SkyTopU1;
@@ -179,6 +182,71 @@ void Renderer::DrawSky(Config::Universe current, Config::Universe target,
                                    static_cast<int>(height),
                                    bandColour,
                                    Fade(auroraBase, 5.0f * moonAlpha));
+        }
+    }
+
+    // ---- Distant mountains: silhouette layers parallax-scrolling ----
+    // Drawn as 2D screen-space silhouettes at the horizon — no depth buffer,
+    // no fog, no lighting. Parallax factor per layer: farther layers move
+    // slower as the camera travels, giving depth without washing out the road.
+    float screenW = static_cast<float>(GetScreenWidth());
+    float screenH = static_cast<float>(GetScreenHeight());
+    float horizonY = screenH * 0.45f;  // mountains sit just above horizon
+    Color mountainColour =
+        (current == Config::Universe::TWO)
+            ? VisualConfig::Sky::MountainColorU2
+            : VisualConfig::Sky::MountainColorU1;
+    // Cross-fade mountain colour during a universe switch
+    float mountainAlpha = (current == Config::Universe::TWO) ? moonAlpha : sunAlpha;
+    mountainColour.a = static_cast<unsigned char>(255.0f * mountainAlpha);
+
+    // Use camera Z to drive parallax: as prey moves forward (-Z), mountains
+    // scroll horizontally at layer-dependent speed. Seed each layer so peaks
+    // are fixed and only shift with parallax.
+    for (int layer = 0; layer < VisualConfig::Sky::MountainLayerCount; ++layer) {
+        float parallax = VisualConfig::Sky::MountainParallax[layer];
+        float layerHeight =
+            (current == Config::Universe::TWO)
+                ? VisualConfig::Sky::MountainBaseHeightU2
+                : VisualConfig::Sky::MountainBaseHeightU1;
+        layerHeight *= (0.8f + 0.2f * layer);  // farther layers slightly shorter
+
+        // Offset based on camera travel: more negative camZ = further forward
+        // in world; scroll mountains opposite (positive X) at parallax rate.
+        float scrollX = -m_cameraZ * parallax * 0.5f;
+        // Wrap scroll so the pattern is continuous
+        float wrapW = screenW * 1.5f;
+        scrollX = std::fmodf(scrollX, wrapW);
+        if (scrollX < 0.0f) scrollX += wrapW;
+
+        // Seed peaks deterministically per layer
+        unsigned int baseSeed =
+            VisualConfig::Props::PropSeed + static_cast<unsigned int>(layer) * 2027u;
+
+        int peakCount = 6 + layer * 2;  // more peaks on nearer layers
+        float peakWidth = screenW * 1.2f / static_cast<float>(peakCount);
+        for (int p = 0; p < peakCount; ++p) {
+            unsigned int seed = baseSeed + static_cast<unsigned int>(p) * 1013u;
+            float rx = SeededRandom(seed);
+            float rs = SeededRandom(seed + 1u);
+            // Peak X position, shifted by scroll
+            float px = p * peakWidth - scrollX + rs * peakWidth * 0.3f;
+            // Wrap horizontally for seamless tiling
+            if (px < -peakWidth) px += wrapW + peakWidth;
+            if (px > screenW + peakWidth) px -= wrapW + peakWidth;
+            if (px < -peakWidth || px > screenW + peakWidth) continue;
+
+            // Peak height varies per peak
+            float height = layerHeight * (0.6f + rs * 0.6f);
+            // Small random height jitter over time for a "breathing" feel? No —
+            // keep static peaks; only parallax moves them.
+            float py = horizonY;
+
+            // Draw mountain peak as a triangle silhouette
+            DrawTriangle({px - peakWidth * 0.5f, py + height},
+                         {px, py},
+                         {px + peakWidth * 0.5f, py + height},
+                         mountainColour);
         }
     }
 

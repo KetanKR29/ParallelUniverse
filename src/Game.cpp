@@ -443,6 +443,7 @@ void Game::Draw() {
     }
 
     // Sky background (2D, depth writes off so it never occludes the 3D scene).
+    m_renderer.SetCameraZ(m_prey.GetPosition().z);
     m_renderer.DrawSky(m_universe, target, blend);
 
     if (m_state == Config::GameState::MAIN_MENU) {
